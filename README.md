@@ -6,51 +6,34 @@
 
 [Play it live →](https://dokarpov.github.io/daria-exe/)
 
-DARIA.EXE is deliberately different from the systems/enterprise projects in this portfolio. It tests whether decision quality can become a **playable interaction**, not another dashboard or productivity tool.
-
-**Stage:** Playable browser game. Unity is a separate R&D track.
+DARIA.EXE turns decision quality into a playable interaction. The player investigates an incident, spends a limited number of moves on clues and makes the final call without the interface hinting at the right answer.
 
 ## Product loop
 
 ### Quick Play
 
-Quick Play is a real case-board loop rather than a quiz:
+Quick Play runs on a case board:
 
 - four plausible actions;
-- three-move budget;
+- a budget of three moves;
 - every action reveals a clue and changes the situation;
-- no “correct answer” hints before choosing;
-- actions cannot be repeated;
+- no hints about answer quality before a choice;
+- each action can be used once;
 - the player can decide early or keep investigating;
-- final calls are judged only in the debrief.
+- the debrief judges the final call.
 
 ### Investigation
 
-The deeper mode keeps the five-move hypothesis/evidence loop, swipe/tap classification, contradictions and early-call option.
+The deeper mode keeps the five-move hypothesis and evidence loop, swipe or tap classification, contradictions and the option to call the case early.
 
-## Evidence today
+## Technology
 
-| Evidence | Status |
-|---|---|
-| Playable public product | live after v3.8 promotion |
-| Quick Play state loop | implemented |
-| Investigation loop | implemented |
-| No pre-choice answer-quality hints | covered by browser tests |
-| Chromium / WebKit / iPhone / Android / iPad browser validation | release gate |
-
-**Next evidence:** voluntary completion, repeat play and learning outcomes.
-
-### Technology status
-
-- **Browser release:** primary shipping track. Fully testable in CI and deployable to GitHub Pages.
-- **Unity WebGL:** separate exploration of richer animation and interaction.
-- **Migration rule:** do not replace the browser product merely for engine prestige. A migration must improve world interaction, animation or authoring enough to justify the added build/runtime cost. The next meaningful product test is whether people voluntarily complete, replay and share cases.
-
-See [`VALIDATION.md`](VALIDATION.md) for player research and release criteria.
+- **Browser release:** the main track, tested in CI on Chromium, WebKit, iPhone, Android and iPad, and deployed to GitHub Pages.
+- **Unity WebGL:** a separate track for richer animation and interaction.
 
 ## Why it belongs in the portfolio
 
-It demonstrates a different product muscle from the agentic/control-plane work: consumer interaction design, stateful game mechanics, information pacing and designing uncertainty without leaking the “right” answer through the UI.
+It shows a different product muscle from the agentic and control-plane work: consumer interaction design, stateful game mechanics, information pacing and designing uncertainty without leaking the “right” answer through the UI.
 
 ---
 
