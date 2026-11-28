@@ -1,0 +1,36 @@
+{
+  "title": "Cookie Cats \u00b7 gate placement",
+  "rows": 90189,
+  "groups": [
+    {
+      "version": "gate_30",
+      "players": 44700,
+      "day1": 20034,
+      "day7": 8502,
+      "rounds": 2344795,
+      "medianRounds": 17,
+      "maxRounds": 49854
+    },
+    {
+      "version": "gate_40",
+      "players": 45489,
+      "day1": 20119,
+      "day7": 8279,
+      "rounds": 2333530,
+      "medianRounds": 16,
+      "maxRounds": 2640
+    }
+  ],
+  "source": "https://www.kaggle.com/datasets/yufengsui/mobile-games-ab-testing",
+  "download": "https://www.kaggle.com/api/v1/datasets/download/yufengsui/mobile-games-ab-testing",
+  "sha256": "9f53027065840672e77303281289988371d4a6b67c7dcd3bd4e6306a2a263dc8",
+  "license": "Unknown in publisher metadata; raw rows are not redistributed",
+  "attribution": "Public dataset attributed by its uploader to DataCamp project 184. Original project URL now redirects to another project. Independent company-origin verification is unavailable.",
+  "fields": [
+    "userid",
+    "version",
+    "sum_gamerounds",
+    "retention_1",
+    "retention_7"
+  ]
+}
