@@ -6,7 +6,7 @@ test('original spatial exploration connects sourced evidence to a saved recommen
  await page.getByRole('button',{name:'Enter the office',exact:true}).click();
  const player=page.locator('#player');const before=await player.evaluate(e=>e.getBoundingClientRect().x);
  if(isMobile){const box=await page.locator('#scene').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);}
- else {await page.keyboard.down('ArrowRight');await page.waitForTimeout(350);await page.keyboard.up('ArrowRight');}
+ else {await page.keyboard.down('ArrowRight');try{await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);}finally{await page.keyboard.up('ArrowRight');}}
  await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);
  await page.getByRole('button',{name:'Experiment brief',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible({timeout:12000});

@@ -40,3 +40,7 @@ The Operator/Papers, Please were checked as contextual references only. No claim
 ## Validation boundary
 
 Automated checks verify arithmetic, source parsing, saves, actual player movement, room traversal, comparison controls, recommendation, export and mobile layout. They do not establish fidelity beyond the specific recovered elements, user approval, enjoyment, learning or commercial validity.
+
+## Visual asset defect found in review
+
+The v5 embedded cutout erases much of Daria's dark clothing (its alpha channel is zero there). The intact `char_walk.png` from the existing v3.2 archive preserves the complete figure, with its original matte. This build renders the untouched archive strip through CSS sprite coordinates rather than redrawing the character or pretending the cutout is repaired. A clean full-body transparency pass is still needed; this is not final sprite compositing.
