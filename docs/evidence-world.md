@@ -25,3 +25,13 @@ This is chapter one, not the full world. Subsequent chapters need persistent rel
 ## Validation
 
 Node tests: segment consistency, evidence time budget and repeat protection, exposure-dependent consequences. Browser acceptance: inspect cohort, reproduce failure, attach evidence, sign release, reload handover, check typography and mobile overflow. CI publishes only `/preview/nightshift/` after desktop Chromium and iPhone WebKit tests pass. It preserves the existing production entry point.
+
+## Connected-shifts release
+
+The default entry point now opens the illustrated world. The old card build lives at `/legacy/`; existing saves use separate keys. The previous root service worker is retired only within this application's scope to avoid stale card UI.
+
+Chapter one now enforces the configured stop threshold against an authored first batch (10 failed attempts out of 100). With a threshold below 10%, the release pauses; wider exposure with a permissive threshold produces more blocked users. This is a bounded simulation, not a live event feed or inferred population failure rate.
+
+Chapter two inherits the signed handover and incident size. The player assigns individual cases and three team members, runs up to three 15-minute cycles, examines resolutions/returns, and signs a morning handover. Each member can process two records per cycle; mismatched teams consume capacity and return records. Routing, staffing and the previous release therefore change the resulting backlog. Export is a local JSON download, with no external telemetry.
+
+Seven logic tests cover data integrity, time budget, stop conditions, carryover, routing, capacity, repeated work and save recovery. Browser coverage includes the complete night-to-morning journey, saved assignments, completion, report download, corrupted saves, fonts and mobile layout. The legacy suite remains intact against `/legacy/`.
