@@ -1,12 +1,13 @@
 import {test,expect} from '@playwright/test';
 test.setTimeout(120000);
-test('original spatial exploration connects sourced evidence to a saved recommendation',async({page})=>{
+test('original spatial exploration connects sourced evidence to a saved recommendation',async({page,isMobile})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/explore/');
  await page.getByRole('button',{name:'Enter the office',exact:true}).click();
  const player=page.locator('#player');const before=await player.evaluate(e=>e.getBoundingClientRect().x);
- await page.keyboard.down('ArrowRight');await page.waitForTimeout(350);await page.keyboard.up('ArrowRight');
- expect(await player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before);
+ if(isMobile){const box=await page.locator('#scene').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);}
+ else {await page.keyboard.down('ArrowRight');await page.waitForTimeout(350);await page.keyboard.up('ArrowRight');}
+ await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);
  await page.getByRole('button',{name:'Experiment brief',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible({timeout:12000});
  await page.getByRole('button',{name:'Attach the source brief'}).click();
