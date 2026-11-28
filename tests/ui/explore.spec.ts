@@ -11,6 +11,7 @@ test('original spatial exploration connects sourced evidence to a saved recommen
  await page.getByRole('button',{name:'Experiment brief',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible({timeout:12000});
  await page.getByRole('button',{name:'Attach the source brief'}).click();
+ await expect(page.getByRole('button',{name:'Brief attached',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Close document'}).click();
  await page.getByRole('button',{name:'Analytics',exact:true}).click();
  await expect(page.locator('#sceneName')).toHaveText('Analytics',{timeout:12000});
