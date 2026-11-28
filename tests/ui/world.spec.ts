@@ -41,7 +41,7 @@ test('production opens the world and supports a connected morning shift',async({
  await page.getByRole('button',{name:/Release console/}).click();
  await page.getByLabel('Handover: evidence, uncertainty, next action').fill('Run a bounded pilot and pause if the failed first actions exceed the threshold.');
  await page.getByRole('button',{name:'Sign and release'}).click();
- await expect(page.getByText(/rollout paused/)).toBeVisible();
+ await expect(page.getByText(/^00:05 · 10 of the first 100/)).toBeVisible();
  await page.getByRole('button',{name:'Continue to the morning shift'}).click();
  await expect(page.getByRole('heading',{name:'The morning queue',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'04 Support desk'}).click();
