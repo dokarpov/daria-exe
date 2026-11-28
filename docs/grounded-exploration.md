@@ -44,3 +44,11 @@ Automated checks verify arithmetic, source parsing, saves, actual player movemen
 ## Visual asset defect found in review
 
 The v5 embedded cutout erases much of Daria's dark clothing (its alpha channel is zero there). The intact `char_walk.png` from the existing v3.2 archive preserves the complete figure, with its original matte. This build renders the untouched archive strip through CSS sprite coordinates rather than redrawing the character or pretending the cutout is repaired. A clean full-body transparency pass is still needed; this is not final sprite compositing.
+
+## Camera and signed-record integrity
+
+The room plate, player and object markers now share a single camera layer at the original room-image aspect ratio. The viewport follows Daria within the room bounds. Offscreen destination controls start a walk toward the real object; they do not teleport or add business rules. Floor taps are converted through the room's transformed bounding rectangle. This addresses the earlier mobile cover-crop where markers stayed viewport-relative while the room art was cropped separately.
+
+Pinned source records now capture their actual values, source URL/hash and capture time. Signing deep-copies the attached records and memo into a numbered revision. Editing the draft, pinning more evidence or inspecting another metric does not rewrite an earlier signed handover. The case file shows captured numerators/denominators; the rooftop lets the player inspect prior revisions. Exports separate signed copies from the current draft. These are local saved records, not cryptographic signatures or externally verified attestations.
+
+Older saved handovers are retained with an explicit note if historical evidence values were never captured. No retrospective snapshot is fabricated. Tests cover source/draft mutation after signing, revision history, export isolation, migration, malformed nested records, camera bounds and the full browser path through two signed revisions.

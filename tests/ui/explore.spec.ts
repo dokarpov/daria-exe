@@ -1,13 +1,14 @@
 import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 test.setTimeout(120000);
 test('original spatial exploration connects sourced evidence to a saved recommendation',async({page,isMobile})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/explore/');
  await page.getByRole('button',{name:'Enter the office',exact:true}).click();
- const player=page.locator('#player');const before=await player.evaluate(e=>e.getBoundingClientRect().x);
- if(isMobile){await page.evaluate(()=>{const w=window as any;w.__inputTrace=[];for(const type of ['pointerdown','pointerup','touchstart','touchend','click','blur'])window.addEventListener(type,e=>w.__inputTrace.push({type,target:(e.target as HTMLElement)?.id,cls:(e.target as HTMLElement)?.className}),true);});const box=await page.locator('#scene').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);console.log('MOBILE_INPUT',await page.evaluate(()=>({events:(window as any).__inputTrace,hit:document.elementFromPoint(innerWidth*.68,innerHeight*.75)?.outerHTML.slice(0,250),focus:document.activeElement?.id,hidden:document.hidden})));}
- else {await page.keyboard.down('ArrowRight');try{await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);}finally{await page.keyboard.up('ArrowRight');}}
- await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);
+ const player=page.locator('#player');const before=await player.evaluate(e=>parseFloat((e as HTMLElement).style.left));
+ if(isMobile){const box=await page.locator('#game').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);}
+ else {await page.keyboard.down('ArrowRight');try{await expect.poll(()=>player.evaluate(e=>parseFloat((e as HTMLElement).style.left))).toBeGreaterThan(before+2);}finally{await page.keyboard.up('ArrowRight');}}
+ await expect.poll(()=>player.evaluate(e=>parseFloat((e as HTMLElement).style.left))).toBeGreaterThan(before+2);
  await page.getByRole('button',{name:'Experiment brief',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible({timeout:12000});
  await page.getByRole('button',{name:'Attach the source brief'}).click();
@@ -35,10 +36,27 @@ test('original spatial exploration connects sourced evidence to a saved recommen
  await page.getByRole('button',{name:'Read your handover'}).click();
  await expect(page.getByRole('button',{name:'Export signed handover'})).toBeVisible({timeout:12000});
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export signed handover'}).click();
- expect((await download).suggestedFilename()).toBe('daria-cookie-cats-handover.json');
+ const file=await download;expect(file.suggestedFilename()).toBe('daria-cookie-cats-handover.json');
+ const exported=JSON.parse(await readFile((await file.path())!,'utf8'));
+ expect(exported.signedHandovers).toHaveLength(1);
+ expect(exported.signedHandovers[0].records.find((r:any)=>r.id==='day7').groups[0].returned).toBe(8502);
  await page.screenshot({path:`artifacts/explore-${test.info().project.name}.png`,fullPage:true});
  await page.reload();await page.getByRole('button',{name:'Enter the office',exact:true}).click();
  await expect(page.locator('#sceneName')).toHaveText('Rooftop');
+ await page.getByRole('button',{name:'Read your handover',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Return to the office',exact:true})).toBeVisible({timeout:12000});
+ await page.getByRole('button',{name:'Return to the office',exact:true}).click();
+ await page.getByRole('button',{name:'Launch Room',exact:true}).click();
+ await expect(page.locator('#sceneName')).toHaveText('Launch Room',{timeout:12000});
+ await page.getByRole('button',{name:'Write the recommendation',exact:true}).click();
+ await expect(page.getByLabel('Evidence, uncertainty, and the next check')).toBeVisible({timeout:12000});
+ await page.getByLabel('Evidence, uncertainty, and the next check').fill('Request revenue evidence before expanding, while preserving the observed retention counts in this handover.');
+ await page.getByRole('button',{name:'Sign the handover',exact:true}).click();
+ await page.getByRole('button',{name:'Read your handover',exact:true}).click();
+ await expect(page.getByLabel('Signed version')).toBeVisible({timeout:12000});
+ await expect(page.getByLabel('Signed version').locator('option')).toHaveCount(2);
+ await page.getByLabel('Signed version').selectOption('1');
+ await expect(page.getByText('Keep gate 30: day-seven retention is higher in the observed sample. Revenue and the mechanism are absent from this file.',{exact:true})).toBeVisible();
  expect(errors).toEqual([]);
 });
 test('mobile movement and document reading preserve a screen-filling world',async({page})=>{
@@ -46,6 +64,7 @@ test('mobile movement and document reading preserve a screen-filling world',asyn
  await page.getByRole('button',{name:'Case file',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).not.toBeVisible();
+ const camera=await page.locator('#camera').boundingBox();const viewport=page.viewportSize()!;expect(camera!.width).toBeGreaterThanOrEqual(viewport.width);expect(camera!.height).toBeGreaterThanOrEqual(viewport.height);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await page.screenshot({path:`artifacts/explore-world-${test.info().project.name}.png`,fullPage:true});
 });

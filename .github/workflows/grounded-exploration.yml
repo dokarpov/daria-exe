@@ -2,7 +2,7 @@ name: Grounded exploration
 on:
   push:
     branches: [fix/grounded-exploration, main]
-    paths: ['explore/**', 'index.html', 'tests/ui/explore.spec.ts', 'tests/logic/explore.test.mjs', 'playwright.explore.config.ts', '.github/workflows/grounded-exploration.yml']
+    paths: ['explore/**', 'index.html', 'tests/ui/explore.spec.ts', 'tests/logic/explore.test.mjs', 'tests/logic/records.test.mjs', 'playwright.explore.config.ts', '.github/workflows/grounded-exploration.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,7 +22,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: npm install
       - run: npx playwright install --with-deps chromium webkit
-      - run: node --test tests/logic/explore.test.mjs
+      - run: node --test tests/logic/explore.test.mjs tests/logic/records.test.mjs
       - run: npx playwright test --config playwright.explore.config.ts
       - if: always()
         uses: actions/upload-artifact@v4
