@@ -1,11 +1,11 @@
 import {test,expect,Page} from '@playwright/test';
 
-const u='/?case=career_offer';
+const u='/legacy/?case=career_offer';
 async function reset(page:Page,xp=220){await page.goto(u);await page.evaluate(({xp})=>{localStorage.clear();localStorage.setItem('daria.game.xp',String(xp));localStorage.setItem('daria.game.streak','0');localStorage.setItem('daria.game.history','[]')},{xp});await page.reload()}
 async function noOverflow(page:Page){const x=await page.evaluate(()=>({w:innerWidth,sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth}));expect(Math.max(x.sw,x.bw)).toBeLessThanOrEqual(x.w+1)}
 async function playQuickThreeMoves(page:Page){await page.goto(u);await page.getByRole('button',{name:/Enter case/}).click();for(const a of ['Ask','Check','Compare']){await page.locator('.actionCard').filter({hasText:a}).click();await expect(page.getByText(/NEW INFORMATION/)).toBeVisible();if(a!=='Compare')await page.getByRole('button',{name:/Keep digging/}).click()}await page.getByRole('button',{name:/Decide now/}).click()}
 
-test('production is really served over HTTP',async({page})=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const r=await page.goto(u);expect(r?.ok()).toBeTruthy();expect(new URL(page.url()).protocol).toBe('http:');await expect(page.locator('meta[name="daria-build"]')).toHaveAttribute('content','3.8.0');await expect(page.locator('#homeCaseTitle')).not.toHaveText('Something doesn’t add up.');expect(errors).toEqual([])});
+test('archived card release remains available over HTTP',async({page})=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const r=await page.goto(u);expect(r?.ok()).toBeTruthy();expect(new URL(page.url()).protocol).toBe('http:');await expect(page.locator('meta[name="daria-build"]')).toHaveAttribute('content','3.8.0');await expect(page.locator('#homeCaseTitle')).not.toHaveText('Something doesn’t add up.');expect(errors).toEqual([])});
 test('home is a game opening, not a progression dashboard',async({page})=>{
   await page.goto(u);
   await expect(page.getByRole('button',{name:/Enter case/})).toBeVisible();
@@ -23,7 +23,7 @@ test('mobile first viewport contains the primary play action',async({page})=>{
   expect(b!.y+b!.height).toBeLessThanOrEqual(844);
 });
 test('home case continues into the selected mode',async({page})=>{
-  await page.goto('/?case=activation');
+  await page.goto('/legacy/?case=activation');
   await expect(page.locator('#homeCaseTitle')).toHaveText('Everyone blames onboarding');
   await page.getByRole('button',{name:/Enter case/}).click();
   await expect(page.locator('#quickTitle')).toHaveText('Everyone blames onboarding');
@@ -37,7 +37,7 @@ test('quick play supports full move budget then final call',async({page})=>{awai
 test('investigation exposes four tools after unlock',async({page})=>{await reset(page);await page.goto(u);await page.getByRole('button',{name:/Investigation/}).click();for(const n of ['Ask','Check','Compare','Test'])await expect(page.getByRole('button',{name:n,exact:true})).toBeEnabled()});
 test('evidence gates the next move',async({page})=>{await reset(page);await page.goto(u);await page.getByRole('button',{name:/Investigation/}).click();await page.getByRole('button',{name:'Ask',exact:true}).click();await expect(page.locator('#evidenceCard')).toBeVisible();await expect(page.getByRole('button',{name:'Check',exact:true})).toBeDisabled();await page.getByRole('button',{name:/Supports/}).click();await page.waitForTimeout(700);await expect(page.getByRole('button',{name:'Check',exact:true})).toBeEnabled()});
 test('swipe right classifies support',async({page})=>{await reset(page);await page.goto(u);await page.getByRole('button',{name:/Investigation/}).click();await page.getByRole('button',{name:'Ask',exact:true}).click();const c=page.locator('#evidenceCard'),b=await c.boundingBox();expect(b).toBeTruthy();await page.mouse.move(b!.x+30,b!.y+50);await page.mouse.down();await page.mouse.move(b!.x+150,b!.y+50,{steps:5});await page.mouse.up();await expect(page.getByText(/Good read/)).toBeVisible()});
-test('contradiction changes visual state',async({page})=>{await reset(page);await page.goto('/?case=activation');await page.getByRole('button',{name:/Investigation/}).click();await page.getByRole('button',{name:'Test',exact:true}).click();await expect(page.locator('#evidenceCard')).toHaveClass(/contradiction/);await expect(page.locator('#invChar')).toHaveAttribute('data-state','contradiction')});
+test('contradiction changes visual state',async({page})=>{await reset(page);await page.goto('/legacy/?case=activation');await page.getByRole('button',{name:/Investigation/}).click();await page.getByRole('button',{name:'Test',exact:true}).click();await expect(page.locator('#evidenceCard')).toHaveClass(/contradiction/);await expect(page.locator('#invChar')).toHaveAttribute('data-state','contradiction')});
 test('early Make a call is allowed',async({page})=>{await reset(page);await page.goto(u);await page.getByRole('button',{name:/Investigation/}).click();await page.getByRole('button',{name:/Make a call/}).click();await expect(page.locator('.call')).toHaveCount(4);await page.locator('.call').first().click();await expect(page.locator('#result')).toHaveClass(/active/)});
 
 for(const [name,w,h] of [['320',320,700],['360',360,780],['390',390,844],['430',430,932],['landscape',844,390],['short',390,430]] as const){
@@ -94,7 +94,7 @@ test('mobile cold-load measurements stay within release budget',async({page,brow
   test.skip(browserName!=='chromium','CDP-style release metric is tracked on Chromium');
   await page.setViewportSize({width:390,height:844});
   const started=Date.now();
-  const response=await page.goto('/?case=activation',{waitUntil:'load'});
+  const response=await page.goto('/legacy/?case=activation',{waitUntil:'load'});
   const wall=Date.now()-started;
   expect(response?.ok()).toBeTruthy();
   const metrics=await page.evaluate(()=>{

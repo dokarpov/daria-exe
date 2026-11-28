@@ -1,40 +1,19 @@
-# DARIA.EXE v3.8 — Incident-first browser release
+# DARIA.EXE — The product office
 
-[![Browser validation](https://github.com/dokarpov/daria-exe/actions/workflows/browser-validation.yml/badge.svg)](https://github.com/dokarpov/daria-exe/actions/workflows/browser-validation.yml)
+A browser investigation game about decisions under uncertainty.
 
-**A consumer reasoning game about making decisions under uncertainty.**
+[Enter the office](https://dokarpov.github.io/daria-exe/)
 
-[Play it live →](https://dokarpov.github.io/daria-exe/)
+Explore illustrated rooms, inspect records, reproduce a setup failure, configure a rollout and write an evidence-backed handover. Continue into the morning shift: route the resulting support cases, allocate three team members, run work cycles and check who actually got a resolution.
 
-DARIA.EXE turns decision quality into a playable interaction. The player investigates an incident, spends a limited number of moves on clues and makes the final call without the interface hinting at the right answer.
+The two connected chapters use explicit authored simulation data. The separate Bing experiment archive links a documented real case and includes a revenue modelling exercise. The app saves on your device and exports a JSON shift report.
 
-## Product loop
+## Development
 
-### Quick Play
+`npm install`, then `npm run preview`.
 
-Quick Play runs on a case board:
+- Logic: `node --test tests/logic/world.test.mjs`
+- Two-chapter browser flow: `npx playwright test --config playwright.world.config.ts`
+- Full browser suite: `npm run test:ui`
 
-- four plausible actions;
-- a budget of three moves;
-- every action reveals a clue and changes the situation;
-- no hints about answer quality before a choice;
-- each action can be used once;
-- the player can decide early or keep investigating;
-- the debrief judges the final call.
-
-### Investigation
-
-The deeper mode keeps the five-move hypothesis and evidence loop, swipe or tap classification, contradictions and the option to call the case early.
-
-## Technology
-
-- **Browser release:** the main track, tested in CI on Chromium, WebKit, iPhone, Android and iPad, and deployed to GitHub Pages.
-- **Unity WebGL:** a separate track for richer animation and interaction.
-
-## Why it belongs in the portfolio
-
-It shows a different product muscle from the agentic and control-plane work: consumer interaction design, stateful game mechanics, information pacing and designing uncertainty without leaking the “right” answer through the UI.
-
----
-
-Built by **Daria Karpova** · Product Systems · AI · 0→1 · [dokarpov](https://github.com/dokarpov)
+The previous card release remains at `/legacy/`. The world uses self-hosted Syne and IBM Plex Sans. See [release notes](docs/evidence-world.md) for simulation rules and validation boundaries.

@@ -33,3 +33,42 @@ test('fonts and room objects load without Inter or external network dependencies
  await page.screenshot({path:`artifacts/world-opening-${test.info().project.name}.png`,fullPage:true});
  expect(failed).toEqual([]);
 });
+
+test('production opens the world and supports a connected morning shift',async({page})=>{
+ await page.goto('/');
+ await expect(page).toHaveURL(/\/world\//);
+ await page.getByRole('button',{name:'05 Release room'}).click();
+ await page.getByRole('button',{name:/Release console/}).click();
+ await page.getByLabel('Handover: evidence, uncertainty, next action').fill('Run a bounded pilot and pause if the failed first actions exceed the threshold.');
+ await page.getByRole('button',{name:'Sign and release'}).click();
+ await expect(page.getByText(/rollout paused/)).toBeVisible();
+ await page.getByRole('button',{name:'Continue to the morning shift'}).click();
+ await expect(page.getByRole('heading',{name:'The morning queue',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'04 Support desk'}).click();
+ await page.getByRole('button',{name:/Ticket routing desk/}).click();
+ for(const [id,owner] of [[1042,'Engineering'],[1043,'Billing'],[1044,'Support'],[1045,'Engineering'],[1046,'Billing'],[1047,'Support']] as const)await page.getByLabel('Owner for #'+id).selectOption(owner);
+ await page.reload();
+ await page.getByRole('button',{name:'04 Support desk'}).click();
+ await page.getByRole('button',{name:/Ticket routing desk/}).click();
+ await expect(page.getByLabel('Owner for #1042')).toHaveValue('Engineering');
+ await page.getByRole('button',{name:'05 Release room'}).click();
+ await page.getByRole('button',{name:/Staffing desk/}).click();
+ await page.getByRole('button',{name:'Run 15-minute work cycle'}).click();
+ await expect(page.locator('.cycle-count')).toContainText('6 / 6 resolved');
+ await page.getByLabel('What was resolved, what remains, who owns the next action?').fill('All six cases reached their owners. Engineering must verify the setup repair before expansion.');
+ await page.getByRole('button',{name:'Finish morning shift'}).click();
+ await expect(page.getByRole('heading',{name:'The queue after your shift'})).toBeVisible();
+ await expect(page.getByText(/6 of 6 cases resolved/)).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'The queue after your shift'})).toBeVisible();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Export report'}).first().click();
+ expect((await download).suggestedFilename()).toBe('daria-shift-report.json');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.screenshot({path:`artifacts/morning-${test.info().project.name}.png`,fullPage:true});
+});
+test('malformed campaign save recovers without breaking the office',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('daria.world.1',JSON.stringify({room:'office',chapter:2,minutes:20,evidence:[],notes:[],rollout:10,stop:5,tickets:null})));
+ await page.goto('/world/');
+ await expect(page.getByRole('heading',{name:'The night shift',exact:true})).toBeVisible();
+});
