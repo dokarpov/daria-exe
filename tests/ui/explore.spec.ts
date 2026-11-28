@@ -5,7 +5,7 @@ test('original spatial exploration connects sourced evidence to a saved recommen
  await page.goto('/explore/');
  await page.getByRole('button',{name:'Enter the office',exact:true}).click();
  const player=page.locator('#player');const before=await player.evaluate(e=>e.getBoundingClientRect().x);
- if(isMobile){const box=await page.locator('#scene').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);}
+ if(isMobile){await page.evaluate(()=>{const w=window as any;w.__inputTrace=[];for(const type of ['pointerdown','pointerup','touchstart','touchend','click','blur'])window.addEventListener(type,e=>w.__inputTrace.push({type,target:(e.target as HTMLElement)?.id,cls:(e.target as HTMLElement)?.className}),true);});const box=await page.locator('#scene').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);console.log('MOBILE_INPUT',await page.evaluate(()=>({events:(window as any).__inputTrace,hit:document.elementFromPoint(innerWidth*.68,innerHeight*.75)?.outerHTML.slice(0,250),focus:document.activeElement?.id,hidden:document.hidden})));}
  else {await page.keyboard.down('ArrowRight');try{await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);}finally{await page.keyboard.up('ArrowRight');}}
  await expect.poll(()=>player.evaluate(e=>e.getBoundingClientRect().x)).toBeGreaterThan(before+2);
  await page.getByRole('button',{name:'Experiment brief',exact:true}).click();
