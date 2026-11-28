@@ -2,3 +2,6 @@
 @media(max-width:760px){.dialogue{bottom:14px;max-height:calc(100dvh - 95px);padding:20px}.topbar{gap:6px}.topbar .mission{font-size:11px;padding:8px;max-width:60%}.topbar button{font-size:10px;padding:7px}.sceneName{top:82px}.zoneMarker{font-size:10px;max-width:130px}.titleContent p{font-size:17px}.titleContent h1{font-size:58px}.prompt{bottom:178px;font-size:12px;max-width:90%}#status{bottom:105px;right:10px;max-width:45%;font-size:10px}.dialogue table{font-size:12px}.dialogue th,.dialogue td{padding:9px 5px}.ci{grid-template-columns:1fr;gap:6px}.dialogue .speaker{font-size:10px}}@media(prefers-reduced-motion:reduce){.player.walk{animation:none!important}}
 /* Render the intact archive strip directly; preserve its original pixels and matte. */
 .player{background-image:url('assets/daria-original.png');background-size:800% auto;background-position:0 100%;height:190px;border-radius:14px;box-shadow:0 6px 18px #0005}.player.walk{animation:archive-walk .6s steps(3) infinite}@keyframes archive-walk{from{background-position:0 100%}to{background-position:42.8571429% 100%}}@media(max-width:760px){.player{height:150px;border-radius:10px}}@media(prefers-reduced-motion:reduce){.player.walk{animation:none!important}}
+/* Keep document controls stationary while they are being inspected. */
+.dialogue.open{animation:none}
+.source-note{overflow-wrap:anywhere}
