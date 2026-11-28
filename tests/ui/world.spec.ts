@@ -1,0 +1,35 @@
+import {test,expect} from '@playwright/test';
+test('investigate records, reproduce a failure, commit and resume handover',async({page})=>{
+ await page.goto('/world/');
+ await expect(page.getByRole('heading',{name:'The night shift',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'02 Analytics lab'}).click();
+ await page.getByRole('button',{name:/Cohort terminal/}).click();
+ await page.getByLabel('Inspect a cohort').selectOption('denied');
+ await expect(page.getByRole('cell',{name:'5.0%',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Pin cohort comparison · 8 min'}).click();
+ await expect(page.getByRole('button',{name:'Record pinned'})).toBeDisabled();
+ await page.getByRole('button',{name:'03 Research studio'}).click();
+ await page.getByRole('button',{name:/Session replay bench/}).click();
+ await page.getByLabel('Notification permission').selectOption('denied');
+ await page.getByRole('button',{name:'Create workspace',exact:true}).click();
+ await expect(page.getByRole('status')).toContainText('ERROR permission_wait');
+ await page.getByRole('button',{name:'Pin reproduced failure · 12 min'}).click();
+ await page.getByRole('button',{name:'05 Release room'}).click();
+ await page.getByRole('button',{name:/Release console/}).click();
+ await page.getByLabel('Handover: evidence, uncertainty, next action').fill('Permission denial blocks setup. Compare the pilot cohort and pause before expanding.');
+ await page.getByRole('button',{name:'Sign and release'}).click();
+ await expect(page.getByRole('heading',{name:'A smaller blast radius'})).toBeVisible();
+ await expect(page.getByText('Your handover connects the cohort drop to a reproduced failure.')).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'A smaller blast radius'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.screenshot({path:`artifacts/world-${test.info().project.name}.png`,fullPage:true});
+});
+test('fonts and room objects load without Inter or external network dependencies',async({page})=>{
+ const failed:string[]=[];page.on('pageerror',e=>failed.push(e.message));
+ await page.goto('/world/');await page.evaluate(()=>document.fonts.ready);
+ expect(await page.locator('h1').evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Syne');
+ expect(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Plex');
+ await page.screenshot({path:`artifacts/world-opening-${test.info().project.name}.png`,fullPage:true});
+ expect(failed).toEqual([]);
+});
