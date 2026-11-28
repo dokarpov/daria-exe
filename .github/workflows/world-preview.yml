@@ -1,8 +1,5 @@
 name: Connected world release
 on:
-  push:
-    branches: [feat/connected-shifts, main]
-    paths: ['index.html', 'legacy/**', 'sw.js', 'world/**', 'tests/ui/world.spec.ts', 'tests/logic/world.test.mjs', 'playwright.world.config.ts', '.github/workflows/world-preview.yml']
   workflow_dispatch:
 permissions:
   contents: write

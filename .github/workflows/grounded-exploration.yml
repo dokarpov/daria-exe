@@ -1,0 +1,49 @@
+name: Grounded exploration
+on:
+  push:
+    branches: [fix/grounded-exploration, main]
+    paths: ['explore/**', 'index.html', 'tests/ui/explore.spec.ts', 'tests/logic/explore.test.mjs', 'playwright.explore.config.ts', '.github/workflows/grounded-exploration.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: grounded-exploration
+  cancel-in-progress: true
+jobs:
+  source-and-browser-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: npm install
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --test tests/logic/explore.test.mjs
+      - run: npx playwright test --config playwright.explore.config.ts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grounded-exploration-results
+          path: artifacts/
+      - name: Publish validated build
+        run: |
+          git worktree add /tmp/daria-grounded-pages origin/gh-pages
+          mkdir -p /tmp/daria-grounded-pages/preview/grounded
+          cp -R explore/. /tmp/daria-grounded-pages/preview/grounded/
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            mkdir -p /tmp/daria-grounded-pages/explore
+            cp -R explore/. /tmp/daria-grounded-pages/explore/
+            cp index.html VERSION /tmp/daria-grounded-pages/
+          fi
+          cd /tmp/daria-grounded-pages
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add preview/grounded
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then git add explore index.html VERSION; fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish sourced exploration build"
+          git push origin HEAD:gh-pages

@@ -34,8 +34,8 @@ test('fonts and room objects load without Inter or external network dependencies
  expect(failed).toEqual([]);
 });
 
-test('production opens the world and supports a connected morning shift',async({page})=>{
- await page.goto('/');
+test('archived connected-shifts build remains playable',async({page})=>{
+ await page.goto('/world/');
  await expect(page).toHaveURL(/\/world\//);
  await page.getByRole('button',{name:'05 Release room'}).click();
  await page.getByRole('button',{name:/Release console/}).click();
