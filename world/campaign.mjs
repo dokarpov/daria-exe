@@ -20,7 +20,7 @@ export function startMorning(state){
 export function workQueue(state){
  if(state.chapter!==2||state.ending||state.minutes<15)return state;
  const slots=Object.fromEntries(owners.map(o=>[o,Math.max(0,Math.floor(Number(state.staff[o])||0))*2]));
- if(owners.reduce((n,o)=>n+Number(state.staff[o]),0)!==3)return {...state,queueError:'Allocate exactly three team members.'};
+ if(owners.some(o=>!Number.isInteger(state.staff[o])||state.staff[o]<0||state.staff[o]>3)||owners.reduce((n,o)=>n+Number(state.staff[o]),0)!==3)return {...state,queueError:'Allocate exactly three team members.'};
  const log=[];
  const tickets=state.tickets.map(t=>{
   if(t.status==='resolved')return t;
