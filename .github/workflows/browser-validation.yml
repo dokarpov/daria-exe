@@ -1,51 +1,48 @@
-name: Browser validation
+name: Restored Sites release
 on:
-  pull_request:
-    paths:
-      - 'index.html'
-      - 'app/**'
-      - 'src/**'
-      - 'tests/**'
-      - 'playwright.config.*'
-      - 'package*.json'
-      - '.github/workflows/browser-validation.yml'
   push:
     branches: [main]
-    paths:
-      - 'index.html'
-      - 'app/**'
-      - 'src/**'
-      - 'tests/**'
-      - 'playwright.config.*'
-      - 'package*.json'
-      - '.github/workflows/browser-validation.yml'
   workflow_dispatch:
-
 permissions:
-  contents: read
-
+  contents: write
 concurrency:
-  group: daria-browser-${{ github.ref }}
+  group: restored-sites-release
   cancel-in-progress: true
-
 jobs:
-  real-browser-e2e:
+  verify-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: npm install
       - run: npx playwright install --with-deps chromium webkit
-      - run: npx playwright test
+      - run: node --test restored-site/tests/mission.test.mjs
+      - name: Match every restored file to the original Site
+        run: |
+          python - <<'PYCODE'
+          import json,hashlib,pathlib
+          m=json.loads(pathlib.Path('restored-site/source-manifest.json').read_text())
+          for name,expected in m['sha256'].items():
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==expected,name
+          print('All 16 deployed files match Sites version 1 exactly')
+          PYCODE
+      - run: npx playwright test --config playwright.restored.config.mjs
       - if: always()
         uses: actions/upload-artifact@v4
-        with:
-          name: browser-validation-artifacts
-          path: |
-            artifacts/
-            test-results/
-          if-no-files-found: ignore
+        with: {name: restored-sites-browser-results, path: test-results/}
+      - name: Publish exact Sites build at the main address
+        run: |
+          git worktree add /tmp/daria-pages origin/gh-pages
+          cp index.html app.js style.css /tmp/daria-pages/
+          cp -R assets /tmp/daria-pages/
+          cd /tmp/daria-pages
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add index.html app.js style.css assets
+          git diff --cached --quiet && exit 0
+          git commit -m "Restore original Early Signal Sites version 1"
+          git push origin HEAD:gh-pages

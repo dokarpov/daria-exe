@@ -1,0 +1,23 @@
+{
+  "site": "appgprj_6af72c361a808191a78f94e2e00b8bbd",
+  "version": 1,
+  "commit": "002024c739f8e989e9857ff2b221174d82b4ac3e",
+  "sha256": {
+    "style.css": "07b846232fa18c27cc87e85f00ebd10f8613bb6b929d217859fc97b5817843b6",
+    "app.js": "33d0366883529033c6e272c76ede2129fb95355e3eee2cc9ee478b5ac47f032b",
+    "index.html": "08ae1120490bc8b3d5582fb016d53feb0cbda210a27cd0e3bd537bb15bb3d723",
+    "assets/portrait.webp": "5a6d8fc7be42ec4542415ae22a3cfe36c382d7e97071dd556a1ac7cade572b8f",
+    "assets/launch.webp": "a81c4366502317affb88719b4c8e35cf20c0dd73dac77e2a771d8066b51f5baf",
+    "assets/home.m4a": "71697372fcd79a99d0f8c8cdcb55f248d8002306f83bcf4d50034f1c494dbc09",
+    "assets/thinking.webp": "5a4609f04098c3587d3324cdf2bcc0fde471540fafa8b8870cfa41db71380f0c",
+    "assets/lobby.webp": "93ba9ffac6b8373b05520ae3f9c484cfe3fdad9d125e7514e83b9e3080335534",
+    "assets/evidence_found.m4a": "339966c9759549f6c7a9ea1b337e827e34add0f95a48b4bb5860dcd1347bf918",
+    "assets/research.webp": "3d3e3c5687c3897e2889e466740059ec70ecc9bcd03a6b3c917e495dffe3b42f",
+    "assets/decision_room.m4a": "1686ad70ac70aada7385cd5a25cf000d9d468c06116d1fedf90c756b880456f9",
+    "assets/rooftop.webp": "21bd1423d5a23a2fa6b7ff767e88450656d00fd62ebd0f41fe23faa68fdb7c86",
+    "assets/decision_saved.m4a": "171318a95c9c48afbe59aff8d9428bc3a2299331c76fda3185b9a6e430f6bab4",
+    "assets/evidence_lab.m4a": "5119b36280899bcef72201e35b38bb52f2517736e36cfd80c729cab4a10cf3b3",
+    "assets/analytics.webp": "52d11ef211b437c0473e7bf6cbe7d6bb2209ffa3849fd721d8cc36fa6503b5b1",
+    "assets/working.webp": "bd2040df3935e3f788d3155828770cbc3e5a928cad4e2906672436ff49a2cfb7"
+  }
+}
