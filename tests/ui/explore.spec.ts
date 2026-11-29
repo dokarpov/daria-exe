@@ -5,6 +5,7 @@ test('original spatial exploration connects sourced evidence to a saved recommen
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/explore/');
  await page.getByRole('button',{name:'Enter the office',exact:true}).click();
+ await page.getByRole('button',{name:'Show me where to start'}).click();await expect(page.getByRole('button',{name:'Attach the source brief'})).toBeVisible({timeout:12000});await page.getByRole('button',{name:'Close document'}).click();
  await expect(page.locator('#game')).toHaveAttribute('data-ready','true');
  const player=page.locator('#player');const before=await player.evaluate(e=>parseFloat((e as HTMLElement).style.left));
  if(isMobile){const box=await page.locator('#game').boundingBox();await page.touchscreen.tap(box!.x+box!.width*.68,box!.y+box!.height*.75);}
@@ -70,7 +71,7 @@ test('original spatial exploration connects sourced evidence to a saved recommen
 });
 test('mobile movement and document reading preserve a screen-filling world',async({page})=>{
  await page.goto('/explore/');await page.getByRole('button',{name:'Enter the office',exact:true}).click();
- await page.getByRole('button',{name:'Case file',exact:true}).click();
+ await page.getByRole('button',{name:'Close document'}).click();await page.getByRole('button',{name:'Case file',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).not.toBeVisible();
  const camera=await page.locator('#camera').boundingBox();const viewport=page.viewportSize()!;expect(camera!.width).toBeGreaterThanOrEqual(viewport.width);expect(camera!.height).toBeGreaterThanOrEqual(viewport.height);
