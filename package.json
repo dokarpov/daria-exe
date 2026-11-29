@@ -1,13 +1,19 @@
 {
-  "name":"daria-exe",
-  "version":"3.7.0-actual-game-loop",
-  "private":true,
-  "type":"module",
-  "scripts":{
-    "preview":"python3 -m http.server 4173 --bind 127.0.0.1 --directory .",
-    "test:ui":"playwright test"
+  "name": "daria-exe",
+  "version": "3.7.0-actual-game-loop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory .",
+    "test:ui": "playwright test",
+    "build": "esbuild restored-site/src/app.jsx --bundle --minify --format=esm --outfile=app.js"
   },
-  "devDependencies":{
-    "@playwright/test":"^1.63.0"
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

@@ -11,7 +11,7 @@ const readSave = () => {
   catch { return createRun(); }
 };
 
-function Landing({resume, start}) {
+function Landing({resume, completed, start, saveNotice}) {
   const landing = useRef(null);
   useEffect(() => {
     let frame = 0;
@@ -40,7 +40,9 @@ function Landing({resume, start}) {
         <p className="eyebrow"><i/> INCOMING / RELEASE ROOM</p>
         <h2 id="brief-title">“Can we tell the company this worked?”</h2>
         <p>You’re the product lead on duty. Follow the data or talk to Research, then decide what goes live. Each action changes what you know and what happens next.</p>
-        <button className="primary" onClick={() => start(resume)}>{resume ? 'Resume mission' : 'Enter the office'} <span aria-hidden="true">→</span></button>
+        <button className="primary" onClick={() => start(resume)}>{completed ? 'Review completed mission' : resume ? 'Resume mission' : 'Enter the office'} <span aria-hidden="true">→</span></button>
+      {completed && <button className="new-run" onClick={() => start(false)}>Start a new run</button>}
+        <p className="save-note" role="status">{saveNotice || 'Progress saves on this device. You can leave and resume later.'}</p>
       </div>
     </section>
   </main>;
@@ -51,6 +53,7 @@ function App() {
   const [started, setStarted] = useState(false);
   const [sound, setSound] = useState(false);
   const [deltas, setDeltas] = useState([]);
+  const [saveNotice,setSaveNotice] = useState('');
   const panelTitle = useRef(null);
   const effect = useRef(null);
   const actions = choices(run);
@@ -67,14 +70,14 @@ function App() {
   function replay() {
     setRun(createRun());
     setDeltas([]);
-    try { localStorage.removeItem(storageKey); } catch {}
+    try { localStorage.removeItem(storageKey);setSaveNotice(''); } catch {setSaveNotice('Progress cannot be saved on this device. Keep this tab open to continue.');}
   }
 
   function choose(id) {
     const next = act(run,id);
     setDeltas(next.stats.map((value,i) => value-run.stats[i]));
     setRun(next);
-    try { localStorage.setItem(storageKey,JSON.stringify(next.log)); } catch {}
+    try { localStorage.setItem(storageKey,JSON.stringify(next.log));setSaveNotice(''); } catch {setSaveNotice('Progress cannot be saved on this device. Keep this tab open to continue.');}
     if (sound) {
       effect.current?.pause();
       effect.current = new Audio('./assets/' + (next.ending ? 'decision_saved' : 'evidence_found') + '.m4a');
@@ -84,7 +87,7 @@ function App() {
   }
 
   useEffect(() => {
-    if (started) panelTitle.current?.focus({preventScroll:true});
+    if (started) panelTitle.current?.focus();
   },[started,run.scene]);
 
   useEffect(() => {
@@ -92,9 +95,12 @@ function App() {
     const track = new Audio('./assets/' + ambientFiles[run.scene] + '.m4a');
     track.loop = true;
     track.volume = .25;
-    track.play().catch(() => {});
-    return () => { track.pause(); };
+    const syncAudio=()=>{if(document.hidden)track.pause();else track.play().catch(()=>{});};
+    syncAudio();document.addEventListener('visibilitychange',syncAudio);
+    return () => { track.pause();document.removeEventListener('visibilitychange',syncAudio); };
   },[started,sound,run.scene]);
+
+  useEffect(()=>{if(!sound||!started)effect.current?.pause();return ()=>effect.current?.pause();},[sound,started]);
 
   useEffect(() => {
     if (!started || ending) return;
@@ -107,10 +113,10 @@ function App() {
     return () => window.removeEventListener('keydown',keyPress);
   },[started,run,sound]);
 
-  if (!started) return <Landing start={start} resume={run.log.length > 0}/>;
+  if (!started) return <Landing start={start} resume={run.log.length > 0} completed={!!ending} saveNotice={saveNotice}/>;
   return <main className="game">
     <header className="game-header">
-      <button className="wordmark" onClick={() => {setStarted(false); window.scrollTo(0,0);}} aria-label="Return to title">DARIA<span>.EXE</span></button>
+      <button className="wordmark" onClick={() => {setStarted(false); window.scrollTo(0,0);}} aria-label="Save and exit to title">DARIA<span>.EXE</span><small>Save &amp; exit</small></button>
       <span className="case-name">NIGHT 01 / EARLY SIGNAL</span>
       <button className="audio" aria-pressed={sound} onClick={() => setSound(!sound)}>Sound {sound ? 'on' : 'off'}</button>
     </header>
@@ -128,7 +134,8 @@ function App() {
       <p className="line"><b>DASHA</b>{stage.line}</p>
       <div className="world-metric"><span>{stage.label}</span><strong>{stage.value}</strong><small>{stage.note}</small></div>
     </div>
-    <div className="deck" aria-live="polite">
+    <div className="deck">
+      {saveNotice && <p className="save-warning" role="status">{saveNotice}</p>}
       <section className="task">
         <p className="eyebrow"><i/>{ending ? 'MISSION COMPLETE' : stage.location}</p>
         <h1 ref={panelTitle} tabIndex="-1">{stage.title}</h1>

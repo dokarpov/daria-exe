@@ -29,3 +29,9 @@ test('a reload restores only a valid, replayable sequence', () => {
   assert.deepEqual(restoreRun('["pilot"]'), createRun());
   assert.throws(() => act(run(...ids, 'pilot'), 'scale'));
 });
+
+test('every mission route reaches a distinct authored ending and survives reload',()=>{
+ let count=0;const endings=new Set();
+ function walk(state){if(state.ending){count++;endings.add(state.ending);assert.deepEqual(restoreRun(JSON.stringify(state.log)),state);return;}for(const choice of choices(state))walk(act(state,choice.id));}
+ walk(createRun());assert.equal(count,12);assert.equal(endings.size,3);
+});
