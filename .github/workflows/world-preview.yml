@@ -1,7 +1,7 @@
 name: Connected world release
 on:
   push:
-    branches: [feat/connected-shifts, main]
+    branches: [feat/connected-shifts]
     paths: ['index.html', 'legacy/**', 'sw.js', 'world/**', 'tests/ui/world.spec.ts', 'tests/logic/world.test.mjs', 'playwright.world.config.ts', '.github/workflows/world-preview.yml']
   workflow_dispatch:
 permissions:
@@ -35,17 +35,10 @@ jobs:
           git worktree add /tmp/daria-pages origin/gh-pages
           mkdir -p /tmp/daria-pages/preview/nightshift
           cp -R world/. /tmp/daria-pages/preview/nightshift/
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            mkdir -p /tmp/daria-pages/world /tmp/daria-pages/legacy
-            cp -R world/. /tmp/daria-pages/world/
-            cp legacy/index.html /tmp/daria-pages/legacy/index.html
-            cp index.html sw.js VERSION /tmp/daria-pages/
-          fi
           cd /tmp/daria-pages
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add preview/nightshift
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then git add world legacy index.html sw.js VERSION; fi
           git diff --cached --quiet && exit 0
           git commit -m "Publish tested evidence-world preview"
           git push origin HEAD:gh-pages
