@@ -22,6 +22,14 @@ test('original spatial exploration connects sourced evidence to a saved recommen
  await page.getByLabel('Retention horizon').selectOption('day7');
  await expect(page.getByRole('cell',{name:'44,700',exact:true})).toBeVisible();
  await expect(page.getByRole('cell',{name:'8,502',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Attach this comparison'})).toHaveCount(0);
+ await page.getByLabel('Comparison population').selectOption('exposed');
+ await page.getByRole('button',{name:'Calculate retention',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'does not record who reached'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Attach this comparison'})).toHaveCount(0);
+ await page.getByLabel('Comparison population').selectOption('assigned');
+ await page.getByRole('button',{name:'Calculate retention',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Calculated evidence'})).toContainText('-0.82');
  await page.getByRole('button',{name:'Attach this comparison'}).click();
  await page.getByRole('button',{name:'Close document'}).click();
  await page.getByRole('button',{name:'Lobby',exact:true}).click();
