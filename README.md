@@ -1,19 +1,29 @@
-# DARIA.EXE — The product office
+# DARIA.EXE — Early Signal
 
-A browser investigation game about decisions under uncertainty.
+[Play Case 01 in your browser](https://dokarpov.github.io/daria-exe/)
 
-[Enter the office](https://dokarpov.github.io/daria-exe/)
+Sign-ups have quadrupled. At midnight the new onboarding is due to go live for everyone. As the product lead, investigate the launch in Analytics or call Inez in Research. Choose how much evidence to collect, then run a 10% pilot, hold the launch overnight, or roll out to everyone. The morning debrief shows the consequence of your choice and the evidence you gathered.
 
-Explore illustrated rooms, inspect records, reproduce a setup failure, configure a rollout and write an evidence-backed handover. Continue into the morning shift: route the resulting support cases, allocate three team members, run work cycles and check who actually got a resolution.
+Early Signal is one authored mission with two investigation branches and three endings. Its metrics and consequences belong to the scenario. Progress saves in the same browser on this device. Use **Save & exit** to pause a run. After an ending you can review it or play again.
 
-The two connected chapters use explicit authored simulation data. The separate Bing experiment archive links a documented real case and includes a revenue modelling exercise. The app saves on your device and exports a JSON shift report.
+## Run locally
 
-## Development
+```sh
+npm ci
+npm run build
+npm run preview
+```
 
-`npm install`, then `npm run preview`.
+Open http://127.0.0.1:4173/. The mission source is in `restored-site/src/`.
 
-- Logic: `node --test tests/logic/world.test.mjs`
-- Two-chapter browser flow: `npx playwright test --config playwright.world.config.ts`
-- Full browser suite: `npm run test:ui`
+```sh
+node --test restored-site/tests/mission.test.mjs
+npx playwright install chromium webkit
+npx playwright test --config playwright.restored.config.mjs
+```
 
-The previous card release remains at `/legacy/`. The world uses self-hosted Syne and IBM Plex Sans. See [release notes](docs/evidence-world.md) for simulation rules and validation boundaries.
+These browser tests use the local preview. To check a published release, open the public URL above.
+
+## Other prototypes
+
+The connected shifts, staffing simulation and JSON report belong to the [experimental world](docs/evidence-world.md). The [version audit](docs/restore-audit.md) records the earlier card releases, the Unity experiments and the original Sites mission. See the [restoration notes](docs/restored-prototype-audit.md) for the changes made to the public mission.
