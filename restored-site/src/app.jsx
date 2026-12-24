@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {act, choices, createRun, endings, metrics, restoreRun, scenes} from './mission.mjs';
+import {act, choices, createRun, endings, debrief, restoreRun, scenes} from './mission.mjs';
 
 const storageKey = 'daria.early-signal.r1';
 const asset = (name) => './assets/' + name + '.webp';
@@ -58,6 +58,7 @@ function App() {
   const effect = useRef(null);
   const actions = choices(run);
   const ending = endings[run.ending];
+  const assessment = debrief(run);
   const stage = ending ? {title:'The rooftop',image:'rooftop',portrait:'portrait',location:'04 / ROOFTOP',time:'08:00',line:'The morning shift is going to want the short version.',...ending} : scenes[run.scene];
   const lastEvidence = run.evidence.at(-1);
 
@@ -140,7 +141,7 @@ function App() {
         <p className="eyebrow"><i/>{ending ? 'MISSION COMPLETE' : stage.location}</p>
         <h1 ref={panelTitle} tabIndex="-1">{stage.title}</h1>
         <p>{ending ? ending.summary : stage.goal}</p>
-        {ending && <p>{ending.consequence}</p>}
+        {ending && <p>Illustrative scenario: {ending.consequence}</p>}
         {ending ? <div className="ending-actions">
           <button className="primary" onClick={replay}>Play again <span aria-hidden="true">↻</span></button>
         </div> : <div className="actions">{actions.map((option,index) =>
@@ -151,8 +152,12 @@ function App() {
       <aside className="evidence">
         {ending ? <>
           <h2>Debrief</h2>
-          <dl className="scores">{metrics(run).map((value,index) =>
-            <div key={index}><dt>{['System clarity','Evidence quality','Outcome impact'][index]}</dt><dd>{value}<small>/100</small></dd></div>)}</dl>
+          <p><strong>{assessment.assessment}</strong></p>
+          <p>{assessment.evidence}: {assessment.basis}</p>
+          <p>{assessment.uncertainty}</p>
+          <details><summary>Decision and next step</summary>
+            <p>{assessment.rationale}</p><p>{assessment.next}</p>
+          </details>
           <details><summary>Review your evidence</summary><ol>{run.evidence.map(item => <li key={item}>{item}</li>)}</ol></details>
         </> : <>
           <h2>Field notes</h2>
