@@ -69,6 +69,48 @@ export function act(run,id) {
   };
 }
 
+// Authored evidence assessments, not measured effects or predictive scores.
+// Derive solely from the paths the player actually observed and recorded.
+export function debrief(run) {
+  if (!run.ending) return null;
+  let observation;
+  if (run.log.includes('trace-cohort')) {
+    observation = {
+      evidence:'Launch cohort traced',
+      basis:'Only 20,000 of 100,000 sign-ups completed a first action; 10,000 returned.',
+      uncertainty:'The funnel does not identify the cause of the setup drop.',
+      next:'Inspect recorded failures or reproduce setup before picking a fix.',
+    };
+  } else if (run.log.includes('listen')) {
+    observation = {
+      evidence:'Setup stall observed',
+      basis:'Six of eight recordings stall after a permission prompt. The aggregate shows 20,000 first actions.',
+      uncertainty:'Eight recordings can’t establish the failure rate across the full launch cohort.',
+      next:'Check prevalence by cohort and device before expanding exposure.',
+    };
+  } else if (run.log.includes('bring-chart')) {
+    observation = {
+      evidence:'Aggregate funnel reviewed',
+      basis:'20,000 first actions follow 100,000 sign-ups. The deeper cohort was not inspected.',
+      uncertainty:'The next-day return rate and the reason for the drop are unknown.',
+      next:'Trace a cohort and inspect failures before treating the dashboard as launch success.',
+    };
+  } else {
+    observation = {
+      evidence:'Initial research report reviewed',
+      basis:'Inez flagged stalls and the aggregate shows 20,000 first actions. The recordings were not examined.',
+      uncertainty:'The trigger, prevalence and whether the same failure recurs are unknown.',
+      next:'Inspect the recordings and reproduce setup before selecting a specific fix.',
+    };
+  }
+  const decision = {
+    pilot: {decision:'Limited pilot', assessment:'A proportionate test, if the guardrails are active.', rationale:'Limit exposure, monitor first actions and support volume, and decide a stopping threshold before expanding.'},
+    hold: {decision:'Release paused', assessment:'A cautious choice with an opportunity cost.', rationale:'Keep the previous flow while reproducing the stall; verify the fix and validate it with a measured pilot.'},
+    scale: {decision:'Full rollout', assessment:'The evidence does not justify full exposure.', rationale:'More sign-ups do not establish successful setup or activation. Wider exposure risks support load before the remaining uncertainty is resolved.'},
+  }[run.ending];
+  return {...observation,...decision};
+}
+
 export function metrics(run) {
   const [clarity,influence] = run.stats;
   const quality = 35 + Number(run.log.includes('trace-cohort'))*40 +
