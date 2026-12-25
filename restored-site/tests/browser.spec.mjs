@@ -85,3 +85,34 @@ test('debrief follows the evidence on completion, review and replay', async ({pa
   await expect(debrief.getByText(/failure rate across/)).toBeVisible();
   await expect(debrief.getByText(/^Initial research report reviewed/)).toHaveCount(0);
 });
+
+test('completed mission presents evidence and next step before replay', async ({page},info) => {
+  await page.goto('./');
+  await page.getByRole('button', {name: /Enter the office/}).click();
+  await page.getByRole('button', {name: /Call Inez in Research/}).click();
+  await page.getByRole('button', {name: /Watch the failed sessions/}).click();
+  await page.getByRole('button', {name: /Hold overnight/}).click();
+  const heading = page.getByRole('heading', {name:'One night bought back'});
+  const debrief = page.getByRole('complementary').filter({has:page.getByRole('heading',{name:'Debrief'})});
+  const replay = page.getByRole('button', {name:/Play again/});
+  await expect(heading).toBeFocused();
+  await expect(debrief.getByText(/^Setup stall observed/)).toBeVisible();
+  const order = await page.evaluate(() => {
+    const evidence = document.querySelector('.evidence');
+    const replay = document.querySelector('.ending-actions');
+    const e = evidence.getBoundingClientRect();
+    const r = replay.getBoundingClientRect();
+    return {mobile: innerWidth <= 700, before: Boolean(evidence.compareDocumentPosition(replay) & Node.DOCUMENT_POSITION_FOLLOWING), gap: r.top-e.bottom};
+  });
+  expect(order.before, 'evidence should come before the reset action in DOM and screen-reader order').toBe(true);
+  if (order.mobile) expect(order.gap, 'mobile evidence should be fully above the reset action').toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('Tab');
+  await expect(debrief.getByText('Decision and next step', {exact:true})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(debrief.getByText(/Check prevalence by cohort and device/)).toBeVisible();
+  await expect(replay).toBeVisible();
+  if (process.env.DARIA_QA_DIR) {
+    await mkdir(process.env.DARIA_QA_DIR,{recursive:true});
+    await page.screenshot({path:process.env.DARIA_QA_DIR+'/'+info.project.name+'-debrief-ordered.png',animations:'disabled',fullPage:true});
+  }
+});

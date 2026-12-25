@@ -11,3 +11,7 @@
 
 /* Audit fixes preserve the original composition and art. */
 .game-header{position:sticky;top:0;z-index:20;background:var(--bg)}.wordmark small{display:block;font:12px var(--mono);letter-spacing:0;color:var(--dim)}.new-run{display:block;margin-top:18px;padding:10px 0;background:none;border:0;text-decoration:underline;color:var(--dim);min-height:44px}.save-note{font-size:14px!important;margin-top:16px!important;color:var(--dim)}.save-warning{grid-column:1/-1;padding:12px;border:1px solid var(--yellow);color:var(--yellow)}.task>p:not(.eyebrow),.evidence>p{font-size:16px}.audio{min-width:44px}.evidence summary{padding-bottom:8px}@media(max-width:700px){.world-metric span,.world-metric small,.case-name,.world-header,.stat{font-size:12px}.line{font-size:14px}.world{height:320px}.stats{width:120px;top:62px}.world-header{max-width:calc(100% - 24px);gap:6px}.world-metric{top:64px;width:46%;}.game-header{padding:6px 12px;flex-wrap:wrap}.case-name{font-size:10px}.task>p:not(.eyebrow){font-size:16px}}
+
+/* Keep the completed mission's evidence ahead of its reset action in reading and narrow-screen order. */
+@media(min-width:701px){.ending-deck{row-gap:0;grid-auto-rows:min-content}.ending-deck>.task,.ending-deck>.ending-actions{grid-column:1}.ending-deck>.evidence{grid-column:2;grid-row:span 2}.ending-deck>.save-warning{margin-bottom:16px}}
+@media(max-width:700px){.ending-deck>.ending-actions{margin-top:0}}

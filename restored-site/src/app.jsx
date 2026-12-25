@@ -135,16 +135,14 @@ function App() {
       <p className="line"><b>DASHA</b>{stage.line}</p>
       <div className="world-metric"><span>{stage.label}</span><strong>{stage.value}</strong><small>{stage.note}</small></div>
     </div>
-    <div className="deck">
+    <div className={ending ? "deck ending-deck" : "deck"}>
       {saveNotice && <p className="save-warning" role="status">{saveNotice}</p>}
       <section className="task">
         <p className="eyebrow"><i/>{ending ? 'MISSION COMPLETE' : stage.location}</p>
         <h1 ref={panelTitle} tabIndex="-1">{stage.title}</h1>
         <p>{ending ? ending.summary : stage.goal}</p>
         {ending && <p>Illustrative scenario: {ending.consequence}</p>}
-        {ending ? <div className="ending-actions">
-          <button className="primary" onClick={replay}>Play again <span aria-hidden="true">↻</span></button>
-        </div> : <div className="actions">{actions.map((option,index) =>
+        {!ending && <div className="actions">{actions.map((option,index) =>
           <button className="action" key={option.id} onClick={() => choose(option.id)}>
             <kbd>{index+1}</kbd><span><strong>{option.title}</strong><small>{option.hint}</small></span><span aria-hidden="true">→</span>
           </button>)}</div>}
@@ -165,6 +163,9 @@ function App() {
           {run.evidence.length > 1 && <details><summary>Earlier evidence</summary><ol>{run.evidence.slice(0,-1).map(item => <li key={item}>{item}</li>)}</ol></details>}
         </>}
       </aside>
+      {ending && <div className="ending-actions">
+        <button className="primary" onClick={replay}>Play again <span aria-hidden="true">↻</span></button>
+      </div>}
     </div>
   </main>;
 }
