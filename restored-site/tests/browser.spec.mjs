@@ -52,3 +52,36 @@ test('first load, briefing, paths, endings, persistence, and replay', async ({pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth)).toBeTruthy();
   expect(errors).toEqual([]);
 });
+
+test('debrief follows the evidence on completion, review and replay', async ({page}) => {
+  await page.goto('./');
+  await page.getByRole('link', {name: /Read the briefing/}).click();
+  await page.getByRole('button', {name: /Enter the office/}).click();
+  await page.getByRole('button', {name: /Call Inez in Research/}).click();
+  await page.getByRole('button', {name: /Take Inez’s report to Release/}).click();
+  await page.getByRole('button', {name: /Hold overnight/}).click();
+
+  const debrief = page.getByRole('complementary').filter({has: page.getByRole('heading', {name: 'Debrief'})});
+  async function checkReportDebrief() {
+    await expect(page.getByRole('heading', {name: 'One night bought back'})).toBeVisible();
+    await expect(debrief.getByText(/^Initial research report reviewed/)).toBeVisible();
+    await expect(debrief.getByText(/trigger, prevalence/)).toBeVisible();
+    await expect(debrief.getByText(/opportunity cost/)).toBeVisible();
+    await debrief.getByText('Decision and next step', {exact: true}).click();
+    await expect(debrief.getByText(/Inspect the recordings and reproduce setup/)).toBeVisible();
+  }
+  await checkReportDebrief();
+
+  await page.reload();
+  await page.getByRole('button', {name: /Review completed mission/}).click();
+  await checkReportDebrief();
+
+  await page.getByRole('button', {name: /Play again/}).click();
+  await page.getByRole('button', {name: /Call Inez in Research/}).click();
+  await page.getByRole('button', {name: /Watch the failed sessions/}).click();
+  await page.getByRole('button', {name: /Hold overnight/}).click();
+  await expect(page.getByRole('heading', {name: 'One night bought back'})).toBeVisible();
+  await expect(debrief.getByText(/^Setup stall observed/)).toBeVisible();
+  await expect(debrief.getByText(/failure rate across/)).toBeVisible();
+  await expect(debrief.getByText(/^Initial research report reviewed/)).toHaveCount(0);
+});
